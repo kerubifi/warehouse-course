@@ -36,9 +36,11 @@ def save(client, body):
 
 def consume():
     while True:
+        connection = None
         try:
             client = connect()
-            channel = pika.BlockingConnection(pika.URLParameters(RABBIT_URL)).channel()
+            connection = pika.BlockingConnection(pika.URLParameters(RABBIT_URL))
+            channel = connection.channel()
             channel.queue_declare(QUEUE, durable=True)
             channel.basic_qos(prefetch_count=1)
             # ack только после записи: при сбое сообщение придёт ещё раз
@@ -47,6 +49,9 @@ def consume():
                 channel.basic_ack(method.delivery_tag)
         except Exception:
             logging.exception("Ошибка чтения событий, повтор через 3 с")
+            # закрываем соединение, чтобы неподтверждённое сообщение вернулось в очередь
+            if connection and connection.is_open:
+                connection.close()
             time.sleep(3)
 
 
