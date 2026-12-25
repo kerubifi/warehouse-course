@@ -1,5 +1,6 @@
 """Сервис склада: остатки, поступления, резервы, перемещения, списания."""
 import os
+import threading
 from datetime import datetime, timezone
 
 import httpx
@@ -14,8 +15,11 @@ CATALOG_URL = os.getenv("CATALOG_URL", "http://localhost:8001")
 
 
 @app.on_event("startup")
-def create_indexes():
+def startup():
+    import publisher
+
     db.stock.create_index([("product_id", ASCENDING), ("cell_id", ASCENDING)], unique=True)
+    threading.Thread(target=publisher.run, args=(db,), daemon=True).start()
 
 
 class Operation(BaseModel):
@@ -44,7 +48,7 @@ def check_exists(kind, item_id):
 
 
 def log(kind, **data):
-    """Журнал операций (на следующем этапе пойдёт в RabbitMQ)."""
+    """Журнал операций. Отсюда publisher.py отправляет события в RabbitMQ."""
     db.operations.insert_one({"type": kind, "at": datetime.now(timezone.utc), **data})
 
 

@@ -2,6 +2,15 @@ services:
   mongo:
     image: mongo:7
     volumes: [mongo_data:/data/db]
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rabbitmq
+    ports: ["15672:15672"]
+    volumes: [rabbit_data:/var/lib/rabbitmq]
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    environment: {CLICKHOUSE_USER: app, CLICKHOUSE_PASSWORD: app}
+    volumes: [clickhouse_data:/var/lib/clickhouse]
   catalog:
     build: {context: ., args: {SERVICE: catalog}}
     environment: {MONGO_URL: "mongodb://mongo:27017"}
@@ -9,8 +18,15 @@ services:
     depends_on: [mongo]
   inventory:
     build: {context: ., args: {SERVICE: inventory}}
-    environment: {MONGO_URL: "mongodb://mongo:27017", CATALOG_URL: "http://catalog:8000"}
+    environment: {MONGO_URL: "mongodb://mongo:27017", CATALOG_URL: "http://catalog:8000", RABBIT_URL: "amqp://guest:guest@rabbitmq:5672/"}
     ports: ["8002:8000"]
-    depends_on: [mongo, catalog]
+    depends_on: [mongo, catalog, rabbitmq]
+  analytics:
+    build: {context: ., args: {SERVICE: analytics}}
+    environment: {CLICKHOUSE_HOST: clickhouse, RABBIT_URL: "amqp://guest:guest@rabbitmq:5672/"}
+    ports: ["8003:8000"]
+    depends_on: [rabbitmq, clickhouse]
 volumes:
   mongo_data:
+  rabbit_data:
+  clickhouse_data:
