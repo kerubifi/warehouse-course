@@ -139,3 +139,8 @@ def cancel(reservation_id: str):
 @app.post("/reservations/{reservation_id}/ship")
 def ship(reservation_id: str):
     return close_reservation(reservation_id, "shipped")
+
+
+@app.get("/reservations")
+def list_reservations():
+    return [{"id": str(d.pop("_id")), **d} for d in db.reservations.find({"status": "active"})]

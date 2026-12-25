@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Склад</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 0 auto; padding: 16px; }
+  nav button.active { background: #2563eb; color: #fff; }
+  button, input, select { font: inherit; padding: 6px 10px; margin: 2px; }
+  form { border: 1px solid #ddd; border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  td, th { border: 1px solid #ddd; padding: 6px; text-align: left; }
+  section { display: none; } section.active { display: block; }
+  #message { min-height: 1.5em; font-weight: 600; }
+  .bar { height: 10px; background: #2563eb; } .bar.out { background: #f97316; }
+</style>
+</head>
+<body>
+<h1>Управление складскими запасами</h1>
+<nav></nav>
+<p id="message"></p>
+
+<section id="refs" data-title="Справочники">
+  <form data-url="catalog/products"><b>Новый товар</b><br>
+    <input name="name" placeholder="Название" required><input name="sku" placeholder="Артикул" required><button>Добавить</button></form>
+  <form data-url="catalog/warehouses"><b>Новый склад</b><br>
+    <input name="name" placeholder="Название" required><button>Добавить</button></form>
+  <form data-url="catalog/cells"><b>Новая ячейка</b><br>
+    <select name="warehouse_id" class="warehouses" required></select><input name="code" placeholder="Код (A-01)" required><button>Добавить</button></form>
+</section>
+
+<section id="ops" data-title="Операции">
+  <form data-url="inventory/receipts" data-title="Поступление"></form>
+  <form data-url="inventory/writeoffs" data-title="Списание"></form>
+  <form data-url="inventory/reservations" data-title="Резерв под заказ"></form>
+  <form data-url="inventory/transfers" data-title="Перемещение"></form>
+</section>
+
+<section id="stock" data-title="Остатки">
+  <h2>Остатки</h2><table id="stockTable"></table>
+  <h2>Активные резервы</h2><table id="reserveTable"></table>
+</section>
+
+<section id="reports" data-title="Аналитика">
+  <p>Период, дней: <input id="days" type="number" value="30" min="1" max="365">
+     Порог дефицита: <input id="threshold" type="number" value="5" min="0">
+     Горизонт прогноза: <input id="horizon" type="number" value="7" min="1" max="365">
+     <button id="refresh">Обновить</button></p>
+  <h2>Динамика поступлений и расхода</h2><table id="dynamics"></table>
+  <h2>Оборачиваемость</h2><table id="turnover"></table>
+  <h2>Дефицит</h2><table id="deficit"></table>
+  <h2>Прогноз потребности</h2><table id="forecast"></table>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

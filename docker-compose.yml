@@ -11,6 +11,10 @@ services:
     image: clickhouse/clickhouse-server:24.8
     environment: {CLICKHOUSE_USER: app, CLICKHOUSE_PASSWORD: app}
     volumes: [clickhouse_data:/var/lib/clickhouse]
+  frontend:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [catalog, inventory, analytics]
   catalog:
     build: {context: ., args: {SERVICE: catalog}}
     environment: {MONGO_URL: "mongodb://mongo:27017"}
