@@ -1,0 +1,11 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo_data:/data/db]
+  catalog:
+    build: {context: ., args: {SERVICE: catalog}}
+    environment: {MONGO_URL: "mongodb://mongo:27017"}
+    ports: ["8001:8000"]
+    depends_on: [mongo]
+volumes:
+  mongo_data:
