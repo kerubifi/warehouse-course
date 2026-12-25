@@ -7,5 +7,10 @@ services:
     environment: {MONGO_URL: "mongodb://mongo:27017"}
     ports: ["8001:8000"]
     depends_on: [mongo]
+  inventory:
+    build: {context: ., args: {SERVICE: inventory}}
+    environment: {MONGO_URL: "mongodb://mongo:27017", CATALOG_URL: "http://catalog:8000"}
+    ports: ["8002:8000"]
+    depends_on: [mongo, catalog]
 volumes:
   mongo_data:
