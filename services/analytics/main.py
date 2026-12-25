@@ -59,21 +59,21 @@ def rows(sql):
     return list(connect().query(sql).named_results())
 
 
-@app.get("/analytics/turnover")
+@app.get("/turnover")
 def turnover(days: int = Query(30, ge=1, le=365)):
     return rows(storage.turnover(days))
 
 
-@app.get("/analytics/deficit")
+@app.get("/deficit")
 def deficit(threshold: int = Query(5, ge=0)):
     return rows(storage.deficit(threshold))
 
 
-@app.get("/analytics/dynamics")
+@app.get("/dynamics")
 def dynamics(days: int = Query(30, ge=1, le=365)):
     return rows(storage.dynamics(days))
 
 
-@app.get("/analytics/forecast")
+@app.get("/forecast")
 def forecast(days: int = Query(30, ge=1, le=365), horizon: int = Query(7, ge=1, le=365)):
     return rows(storage.forecast(days, horizon))
